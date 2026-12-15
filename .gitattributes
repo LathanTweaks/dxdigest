@@ -1,0 +1,2 @@
+# Fixtures are compared byte for byte with what generate.py writes, so keep their line endings.
+tests/fixtures/*.txt -text

@@ -115,12 +115,12 @@ anywhere. Read the summary before you post it.
 
 | Area | Status |
 |---|---|
-| Parser, checks, reports and CLI: 89 tests on Python 3.10–3.13 (Linux) | VERIFIED |
+| Parser, checks, reports and CLI: 89 tests on Python 3.10–3.13, Linux and Windows | VERIFIED in CI |
 | Real DxDiag reports from Windows 8, 10 and 11, read for format study (not included in this repository) | VERIFIED by hand: parsed without errors, findings checked against the files |
 | UTF-16, UTF-8 and Windows-1252 reports, CRLF and LF line endings | VERIFIED with made-up reports |
 | Running DxDiag with a simulated `dxdiag.exe` | VERIFIED |
-| Running the real DxDiag | UNVERIFIED until the Windows CI job runs (`test_real_dxdiag`) |
-| macOS | UNVERIFIED until CI runs |
+| Running the real DxDiag | VERIFIED in CI on GitHub's Windows runner (`test_real_dxdiag`) |
+| macOS | UNVERIFIED (not in CI) |
 
 If DxDigest misreads your report, please open an issue with the `--json`
 output (the machine name and Machine Id are already left out).

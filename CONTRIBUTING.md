@@ -28,7 +28,7 @@ mypy --platform win32
 pytest
 ```
 
-All of these run in CI, with the tests on Linux, Windows and macOS. On
+All of these run in CI, with the tests on Linux and Windows. On
 Windows, one test runs the real DxDiag.
 
 ## Guidelines
