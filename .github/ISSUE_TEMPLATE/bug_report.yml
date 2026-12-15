@@ -1,0 +1,24 @@
+name: Bug report
+description: DxDigest misread a report, explained something wrongly, or crashed
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did DxDigest report, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `dxdigest --json`
+      description: The machine name and Machine Id are already left out. Check it before posting and remove anything else you consider private.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: DxDigest version and Windows version
+      placeholder: dxdigest 0.1.0 on Windows 11 24H2, Python 3.12
+    validations:
+      required: true

@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dxdigest"
+dynamic = ["version"]
+description = "Turn a DxDiag report into a short summary with the problems first, safe to post on a help forum."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "LathanTweaks" }]
+keywords = ["dxdiag", "directx", "windows", "gpu", "drivers", "troubleshooting", "tech support", "pc"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: System :: Hardware",
+  "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/LathanTweaks/dxdigest"
+Issues = "https://github.com/LathanTweaks/dxdigest/issues"
+Changelog = "https://github.com/LathanTweaks/dxdigest/blob/main/CHANGELOG.md"
+
+[project.scripts]
+dxdigest = "dxdigest.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "dxdigest.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+# A table of stop codes reads better with one entry per line.
+"src/dxdigest/livedumps.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src"]

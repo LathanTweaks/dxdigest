@@ -1,0 +1,115 @@
+------------------
+System Information
+------------------
+      Time of this report: 2026-11-02, 16:40:03
+             Machine name: STUDENT-LAPTOP
+               Machine Id: {12345678-90AB-CDEF-1234-567890ABCDEF}
+         Operating System: Windows 11 Home 64-bit (10.0, Build 26100) (26100.ge_release.240331-1435)
+                 Language: English (Regional Setting: English)
+      System Manufacturer: Example Computers
+             System Model: Example Tower 5
+                     BIOS: 1.20 (type: UEFI)
+                Processor: Example Core 8-Core Processor            (16 CPUs), ~3.8GHz
+                   Memory: 16384MB RAM
+      Available OS Memory: 15700MB RAM
+                Page File: 9000MB used, 14000MB available
+              Windows Dir: C:\Windows
+          DirectX Version: DirectX 12
+           DxDiag Version: 10.00.26100.0001 64bit Unicode
+
+------------
+DxDiag Notes
+------------
+      Display Tab 1: No problems found.
+        Sound Tab 1: No problems found.
+          Input Tab: No problems found.
+
+--------------------
+DirectX Debug Levels
+--------------------
+Direct3D:    0/4 (retail)
+DirectDraw:  0/4 (retail)
+
+---------------
+Display Devices
+---------------
+           Card name: Example Iris Graphics
+        Manufacturer: Example
+ Device Problem Code: No Problem
+ Driver Problem Code: Unknown
+    Dedicated Memory: 128 MB
+        Current Mode: 1920 x 1200 (32 bit) (165Hz)
+         HDR Support: Not Supported
+        Monitor Name: Generic PnP Monitor
+       Monitor Model: Built-in Display
+         Native Mode: 1920 x 1200(p) (165.003Hz)
+         Output Type: Displayport External
+         Driver Name: C:\Windows\System32\DriverStore\FileRepository\example.inf_amd64\example.dll
+      Driver Version: 32.0.101.6078
+    Driver Date/Size: 10/11/2025 02:00:00, 1048576 bytes
+   Component Drivers: 
+             Driver Name: Unknown
+          Driver Version: Unknown
+             Driver Date: Unknown
+
+           Card name: Example GeForce RTX 9050 Laptop GPU
+        Manufacturer: Example
+ Device Problem Code: No Problem
+ Driver Problem Code: Unknown
+    Dedicated Memory: 6005 MB
+        Current Mode: Unknown
+         HDR Support: Not Supported
+        Monitor Name: Generic PnP Monitor
+       Monitor Model: Unknown
+         Native Mode: Unknown
+         Output Type: Displayport External
+         Driver Name: C:\Windows\System32\DriverStore\FileRepository\example.inf_amd64\example.dll
+      Driver Version: 32.0.15.6094
+    Driver Date/Size: 3/8/2026 02:00:00, 1048576 bytes
+   Component Drivers: 
+             Driver Name: Unknown
+          Driver Version: Unknown
+             Driver Date: Unknown
+
+
+-------------
+Sound Devices
+-------------
+            Description: Speakers (Example Audio)
+         Driver Version: 6.0.1.1 (English)
+
+------------------------
+Disk & DVD/CD-ROM Drives
+------------------------
+      Drive: C:
+ Free Space: 210.5 GB
+Total Space: 475.8 GB
+File System: NTFS
+      Model: Example NVMe SSD 1TB
+
+
+-----------
+Diagnostics
+-----------
+
+Windows Error Reporting:
++++ WER0 +++:
+No Data
++++ WER1 +++:
+No Data
++++ WER2 +++:
+No Data
++++ WER3 +++:
+No Data
++++ WER4 +++:
+No Data
++++ WER5 +++:
+No Data
++++ WER6 +++:
+No Data
++++ WER7 +++:
+No Data
++++ WER8 +++:
+No Data
++++ WER9 +++:
+No Data
