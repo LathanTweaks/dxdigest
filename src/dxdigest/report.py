@@ -1,16 +1,17 @@
 """Render a report as text, Markdown or JSON.
 
-Nothing here prints the machine name or Machine Id: they are never read into
-the summary, so a report is safe to post on a help forum.
+The summary omits the machine name and Machine Id. Share mode also omits
+free-form details that can identify the user or reveal installed applications.
 """
 
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from typing import Any
 
 from . import __version__
-from .checks import Report
+from .checks import Finding, Report
 from .dxdiag import Display, DxDiag
 
 ICONS = {"fail": "FAIL", "warn": "WARN", "info": "INFO", "ok": "OK"}
@@ -44,8 +45,8 @@ def _display_line(d: Display) -> str:
     return line
 
 
-def summary(r: DxDiag) -> list[tuple[str, str]]:
-    """The facts a helper asks for first, without anything that identifies the PC."""
+def summary(r: DxDiag, *, share: bool = False) -> list[tuple[str, str]]:
+    """Select troubleshooting fields rather than including the raw report."""
     s = r.system
     rows: list[tuple[str, str]] = [("Windows", s.get("Operating System", ""))]
     maker = " ".join(v for v in (s.get("System Manufacturer", ""), s.get("System Model", "")) if v)
@@ -69,36 +70,55 @@ def summary(r: DxDiag) -> list[tuple[str, str]]:
         else:
             continue
         rows.append((f"Drive {drive.letter.rstrip(':')}", value))
-    rows.append(("Report taken", s.get("Time of this report", "")))
+    if not share:
+        rows.append(("Report taken", s.get("Time of this report", "")))
     return [(k, v) for k, v in rows if v]
 
 
-def to_dict(report: Report) -> dict[str, Any]:
+def _findings(report: Report, *, share: bool) -> list[Finding]:
+    if not share:
+        return report.sorted()
+    filtered = []
+    for finding in report.sorted():
+        if finding.check == "dxdiag-notes" and finding.status == "warn":
+            finding = replace(
+                finding,
+                title="DxDiag reports a problem",
+                detail="Raw DxDiag note omitted in share mode.",
+            )
+        elif finding.check == "problem-reports" and finding.status == "info":
+            finding = replace(finding, detail="Individual problem report details omitted in share mode.")
+        filtered.append(finding)
+    return filtered
+
+
+def to_dict(report: Report, *, share: bool = False) -> dict[str, Any]:
     return {
         "tool": f"dxdigest {__version__}",
         "verdict": report.verdict,
-        "summary": dict(summary(report.report)),
+        "summary": dict(summary(report.report, share=share)),
         "findings": [
             {"check": f.check, "status": f.status, "title": f.title, "detail": f.detail}
-            for f in report.sorted()
+            for f in _findings(report, share=share)
         ],
     }
 
 
-def to_json(report: Report) -> str:
-    return json.dumps(to_dict(report), indent=2, ensure_ascii=False)
+def to_json(report: Report, *, share: bool = False) -> str:
+    return json.dumps(to_dict(report, share=share), indent=2, ensure_ascii=False)
 
 
-def to_text(report: Report, *, show_ok: bool = True) -> str:
+def to_text(report: Report, *, show_ok: bool = True, share: bool = False) -> str:
     out = [f"DxDigest: {HEADLINES[report.verdict]}", ""]
-    shown = [f for f in report.sorted() if show_ok or f.status != "ok"]
+    shown = [f for f in _findings(report, share=share) if show_ok or f.status != "ok"]
     for f in shown:
         out.append(f"[{ICONS[f.status]}] {f.title}")
         out.extend(f"       {line}" for line in f.detail.splitlines())
     if shown:
         out.append("")
-    width = max(len(k) for k, _ in summary(report.report))
-    out.extend(f"{k.rjust(width)}: {v}" for k, v in summary(report.report))
+    rows = summary(report.report, share=share)
+    width = max(len(k) for k, _ in rows)
+    out.extend(f"{k.rjust(width)}: {v}" for k, v in rows)
     return "\n".join(out) + "\n"
 
 
@@ -106,15 +126,15 @@ def _cell(text: str) -> str:
     return text.replace("\\", "\\\\").replace("|", "\\|").replace("<", "&lt;")
 
 
-def to_markdown(report: Report, *, show_ok: bool = True) -> str:
+def to_markdown(report: Report, *, show_ok: bool = True, share: bool = False) -> str:
     out = [f"**DxDigest: {HEADLINES[report.verdict]}**", ""]
-    for f in report.sorted():
+    for f in _findings(report, share=share):
         if f.status == "ok" and not show_ok:
             continue
         detail = f" {_cell('; '.join(f.detail.splitlines()))}" if f.detail else ""
         out.append(f"- **{ICONS[f.status]}** {_cell(f.title)}.{detail}")
     out += ["", "| | |", "|---|---|"]
-    out.extend(f"| {_cell(k)} | {_cell(v)} |" for k, v in summary(report.report))
+    out.extend(f"| {_cell(k)} | {_cell(v)} |" for k, v in summary(report.report, share=share))
     out += [
         "",
         f"<sub>Made with dxdigest {__version__} from a DxDiag report. Machine name and ID left out.</sub>",

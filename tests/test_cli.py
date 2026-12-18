@@ -78,6 +78,51 @@ def test_drive_summary_when_one_capacity_field_is_missing(
     assert "Could not fully assess free space on the Windows drive (C:)" in output
 
 
+@pytest.mark.parametrize("fmt", [[], ["--json"], ["--markdown"]])
+def test_share_omits_private_details_without_losing_diagnostic_findings(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path, fmt: list[str]
+) -> None:
+    sample = tmp_path / "DxDiag.txt"
+    note_path = r"C:\Users\ExamplePerson\Desktop\private-project.txt"
+    sample.write_text(
+        make(
+            {
+                "System Information": [
+                    "Machine name: TEST-SHARE-PC",
+                    "Machine Id: TEST-SHARE-ID",
+                    "Time of this report: 3/14/2026, 21:05:11",
+                ],
+                "DxDiag Notes": [f"CustomCheck: See {note_path}"],
+                "Display Devices": ["Card name: Example GPU", "Driver Version: 5.2.1"],
+                "Diagnostics": [
+                    "+++ WER0 +++:",
+                    "Event Name: APPCRASH",
+                    "P1: PrivateApp.exe",
+                    "+++ WER1 +++:",
+                    "Event Name: LiveKernelEvent",
+                    "P1: 141",
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    options = ["--fail-on", "warn", *fmt, str(sample)]
+    normal_code, normal = run(capsys, *options)
+    share_code, shared = run(capsys, "--share", *options)
+
+    assert share_code == normal_code == 1
+    for value in ("ExamplePerson", "CustomCheck", "PrivateApp.exe", "21:05:11"):
+        assert value in normal
+        assert value not in shared
+    for value in ("TEST-SHARE-PC", "TEST-SHARE-ID"):
+        assert value not in normal
+        assert value not in shared
+    assert "1 other problem report" in shared
+    assert "LiveKernelEvent 0x141 VIDEO_ENGINE_TIMEOUT_DETECTED" in shared
+    assert "Example GPU" in shared
+    assert "5.2.1" in shared
+
+
 def test_json(capsys: pytest.CaptureFixture[str]) -> None:
     _, out = run(capsys, "--json", OFFICE)
     data = json.loads(out)

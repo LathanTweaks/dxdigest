@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="dxdigest",
         description="Turn a DxDiag report into a short summary with the problems first. "
-        "The machine name and Machine Id are left out, so the result is safe to post.",
+        "Use --share to omit extra details before posting a report publicly.",
         epilog="With no file on Windows, DxDigest runs DxDiag itself (this takes up to a minute).",
     )
     p.add_argument("file", nargs="?", help="DxDiag text report, or - for standard input")
@@ -26,6 +26,11 @@ def build_parser() -> argparse.ArgumentParser:
     fmt.add_argument("--json", action="store_true", help="print JSON")
     fmt.add_argument("--markdown", action="store_true", help="print Markdown for forums, Reddit or Discord")
     p.add_argument("--problems-only", action="store_true", help="leave out the checks that passed")
+    p.add_argument(
+        "--share",
+        action="store_true",
+        help="omit report time, raw DxDiag notes and individual other Windows problem reports",
+    )
     p.add_argument(
         "--fail-on",
         choices=sorted(FAIL_ON),
@@ -51,10 +56,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     result = analyze(report)
     show_ok = not args.problems_only
     if args.json:
-        output = to_json(result) + "\n"
+        output = to_json(result, share=args.share) + "\n"
     elif args.markdown:
-        output = to_markdown(result, show_ok=show_ok)
+        output = to_markdown(result, show_ok=show_ok, share=args.share)
     else:
-        output = to_text(result, show_ok=show_ok)
+        output = to_text(result, show_ok=show_ok, share=args.share)
     sys.stdout.write(output)
     return 1 if result.verdict in FAIL_ON[args.fail_on] else 0
