@@ -62,8 +62,10 @@ def test_drive_summary_when_one_capacity_field_is_missing(
             {
                 "System Information": [r"Windows Dir: C:\Windows"],
                 "Disk & DVD/CD-ROM Drives": [
-                    "Drive: C:", "Total Space: 500 GB",
-                    "Drive: D:", "Free Space: 0 GB",
+                    "Drive: C:",
+                    "Total Space: 500 GB",
+                    "Drive: D:",
+                    "Free Space: 0 GB",
                 ],
             }
         ),

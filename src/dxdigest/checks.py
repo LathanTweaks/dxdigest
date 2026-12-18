@@ -244,9 +244,7 @@ def check_drive_space(r: DxDiag, limits: Limits) -> list[Finding]:
             and free < limits.data_drive_min_gb
         ):
             found.append(
-                Finding(
-                    "drive-space", "info", where, "Installs to this drive may fail when it fills up."
-                )
+                Finding("drive-space", "info", where, "Installs to this drive may fail when it fills up.")
             )
     if found or not r.drives:
         return found
