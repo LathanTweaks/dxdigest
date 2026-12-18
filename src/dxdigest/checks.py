@@ -211,12 +211,14 @@ def check_memory(r: DxDiag, limits: Limits) -> list[Finding]:
 def check_drive_space(r: DxDiag, limits: Limits) -> list[Finding]:
     found: list[Finding] = []
     for drive in r.drives:
-        if drive.free_gb is None or not drive.total_gb:
-            continue
-        low = drive.free_gb < drive.total_gb * limits.drive_free_ratio
-        where = f"{drive.letter} has {drive.free_gb:g} GB free of {drive.total_gb:g} GB"
-        if drive.letter.upper() == r.system_drive:
-            if low or drive.free_gb < limits.system_drive_min_gb:
+        is_system_drive = drive.letter.upper() == r.system_drive
+        free, total = drive.free_gb, drive.total_gb
+        where = f"{drive.letter} has {free:g} GB free" if free is not None else ""
+        if total:
+            where += f" of {total:g} GB"
+        low = free is not None and total is not None and free < total * limits.drive_free_ratio
+        if is_system_drive:
+            if free is not None and (low or free < limits.system_drive_min_gb):
                 found.append(
                     Finding(
                         "drive-space",
@@ -225,15 +227,30 @@ def check_drive_space(r: DxDiag, limits: Limits) -> list[Finding]:
                         "Windows updates, the page file and game installs can fail when it runs out.",
                     )
                 )
-        elif low and drive.total_gb >= limits.small_drive_gb and drive.free_gb < limits.data_drive_min_gb:
+            elif free is None or not total:
+                found.append(
+                    Finding(
+                        "drive-space",
+                        "info",
+                        f"Could not fully assess free space on the Windows drive ({drive.letter})",
+                        "The report did not include both free space and total capacity.",
+                    )
+                )
+        elif (
+            free is not None
+            and total is not None
+            and low
+            and total >= limits.small_drive_gb
+            and free < limits.data_drive_min_gb
+        ):
             found.append(
                 Finding(
-                    "drive-space", "info", f"{where}", "Installs to this drive may fail when it fills up."
+                    "drive-space", "info", where, "Installs to this drive may fail when it fills up."
                 )
             )
     if found or not r.drives:
         return found
-    return [Finding("drive-space", "ok", "No drive is nearly full")]
+    return [Finding("drive-space", "ok", "No low space detected on drives with reported capacity")]
 
 
 def check_problem_reports(r: DxDiag) -> list[Finding]:

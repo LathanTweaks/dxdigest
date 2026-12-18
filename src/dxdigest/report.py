@@ -59,10 +59,16 @@ def summary(r: DxDiag) -> list[tuple[str, str]]:
         rows.append((f"Graphics {i}" if len(r.displays) > 1 else "Graphics", _display_line(d)))
     rows.append(("DirectX", s.get("DirectX Version", "")))
     for drive in r.drives:
-        if drive.total_gb:
-            rows.append(
-                (f"Drive {drive.letter.rstrip(':')}", f"{drive.free_gb:g} GB free of {drive.total_gb:g} GB")
-            )
+        free, total = drive.free_gb, drive.total_gb
+        if free is not None and total:
+            value = f"{free:g} GB free of {total:g} GB"
+        elif total:
+            value = f"Free space unknown ({total:g} GB total)"
+        elif free is not None:
+            value = f"{free:g} GB free (total capacity unknown)"
+        else:
+            continue
+        rows.append((f"Drive {drive.letter.rstrip(':')}", value))
     rows.append(("Report taken", s.get("Time of this report", "")))
     return [(k, v) for k, v in rows if v]
 

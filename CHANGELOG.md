@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Reports with incomplete disk measurements render without crashing. DxDigest
+  reports missing Windows drive data instead of marking it healthy.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

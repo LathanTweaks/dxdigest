@@ -174,6 +174,18 @@ def test_small_system_drive_warns_on_absolute_space() -> None:
     assert f.status == "warn"
 
 
+def test_missing_system_drive_free_space_is_not_a_pass() -> None:
+    [f] = _drives("Drive: C:", "Free Space: Unknown", "Total Space: 500 GB")
+    assert f.status == "info"
+    assert "Could not fully assess free space" in f.title
+
+
+def test_known_low_system_drive_space_warns_without_total() -> None:
+    [f] = _drives("Drive: C:", "Free Space: 0 GB", "Total Space: Unknown")
+    assert f.status == "warn"
+    assert "C: has 0 GB free" in f.title
+
+
 def test_data_drive_nearly_full_is_info() -> None:
     [f] = _drives("Drive: D:", "Free Space: 20.0 GB", "Total Space: 931.5 GB")
     assert (f.status, f.title) == ("info", "D: has 20 GB free of 931.5 GB")
