@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from helpers import FIXTURES
+from helpers import FIXTURES, make
 
 from dxdigest import __version__, live
 from dxdigest.cli import main
@@ -50,6 +50,32 @@ def test_machine_name_and_id_never_appear(
     _, out = run(capsys, *fmt, str(FIXTURES / fixture))
     for secret in PRIVATE:
         assert secret not in out
+
+
+@pytest.mark.parametrize("fmt", [[], ["--json"], ["--markdown"]])
+def test_drive_summary_when_one_capacity_field_is_missing(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path, fmt: list[str]
+) -> None:
+    sample = tmp_path / "DxDiag.txt"
+    sample.write_text(
+        make(
+            {
+                "System Information": [r"Windows Dir: C:\Windows"],
+                "Disk & DVD/CD-ROM Drives": [
+                    "Drive: C:",
+                    "Total Space: 500 GB",
+                    "Drive: D:",
+                    "Free Space: 0 GB",
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    code, output = run(capsys, *fmt, str(sample))
+    assert code == 0
+    assert "Free space unknown (500 GB total)" in output
+    assert "0 GB free (total capacity unknown)" in output
+    assert "Could not fully assess free space on the Windows drive (C:)" in output
 
 
 def test_json(capsys: pytest.CaptureFixture[str]) -> None:

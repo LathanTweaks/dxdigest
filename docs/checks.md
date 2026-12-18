@@ -67,3 +67,6 @@ fails them.
 - **INFO** when another drive of at least 32 GB has less than 10% and less
   than 50 GB free. Smaller drives are usually recovery or boot partitions and
   are skipped.
+- If the Windows drive is listed without free space or capacity, the tool
+  reports that it cannot fully assess the drive. If the known free space is
+  already below 15 GB, it warns even when total capacity is missing.
