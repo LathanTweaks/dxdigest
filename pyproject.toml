@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dxdigest"
 dynamic = ["version"]
-description = "Turn a DxDiag report into a short summary with the problems first, safe to post on a help forum."
+description = "Turn a DxDiag report into a short troubleshooting summary with a reduced-detail share mode."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--share` omits report time, raw DxDiag notes, and individual details from
+  other Windows problem reports in all output formats.
+
 ### Fixed
 
 - Reports with incomplete disk measurements render without crashing. DxDigest

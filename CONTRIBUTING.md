@@ -41,8 +41,8 @@ Windows, one test runs the real DxDiag.
   Reference.
 - Test reports in `tests/fixtures/` are made up by `tests/fixtures/generate.py`.
   Change the script, run it from the repository root, and commit both. A test
-  checks that they match. Never commit a DxDiag report from a real PC unless it
-  is yours and the machine name and Machine Id are removed.
+  checks that they match. Never commit raw DxDiag reports from real PCs. For
+  issue reports, review `--share --json` output and share only relevant lines.
 - If you change the output, update the example in `README.md` (a test checks it).
 
 ## Releases

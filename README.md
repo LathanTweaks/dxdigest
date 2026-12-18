@@ -5,7 +5,7 @@
 
 **"Post your DxDiag" is the first reply on most PC help forums. DxDigest turns
 that 70 KB report into a short summary with the problems first, and leaves out
-the machine name and Machine Id so it is safe to post.**
+the machine name and Machine Id. Use share mode before posting it publicly.**
 
 A DxDiag report has the answer to many "why does my game stutter or crash"
 questions, buried in hundreds of lines: a monitor left at 60 Hz, no graphics
@@ -73,7 +73,7 @@ This takes up to a minute and changes nothing.
 ```bash
 dxdigest                      # run DxDiag on this PC
 dxdigest DxDiag.txt           # a saved report, on any system
-dxdigest --markdown DxDiag.txt   # for a forum, Reddit or Discord
+dxdigest --share --markdown DxDiag.txt   # for a forum, Reddit or Discord
 dxdigest --json DxDiag.txt       # for scripts
 ```
 
@@ -84,6 +84,7 @@ to finish and click **Save All Information**. Or run `dxdiag /t DxDiag.txt`.
 |---|---|
 | `--problems-only` | Leave out the checks that passed |
 | `--markdown`, `--json` | Other output formats |
+| `--share` | Hide report time, raw notes and individual other Windows problem reports |
 | `--fail-on warn` or `fail` | Exit with code 1 when the verdict is at least that bad |
 | `-` as the file | Read the report from standard input |
 
@@ -91,11 +92,23 @@ Exit codes: 0 done, 1 the verdict reached `--fail-on`, 2 the report could not be
 
 ## Privacy
 
-The summary is built from a fixed list of fields. The machine name and Machine
-Id are never read into it, and tests check that they never appear in any output
-format. Hardware names, driver versions and the names of programs in problem
-reports are kept, because helpers need them. DxDigest never sends anything
-anywhere. Read the summary before you post it.
+For a public support post, generate a shorter report and review it before sharing:
+
+```bash
+dxdigest --share --markdown DxDiag.txt > dxdigest-share.md
+```
+
+Share mode omits the exact report time, raw DxDiag notes, and individual
+details from the other Windows problem reports (which can include application
+names). It keeps findings, their severity, graphics and hardware crash codes,
+and hardware and driver details. It works with text, Markdown, and JSON.
+For example, the demo report shows `1 other problem report` without naming
+`ExampleGame.exe`, but still names graphics error `0x141`.
+
+The machine name and Machine Id fields are omitted in all modes. Share mode
+reduces what is exposed; it does not anonymize the report. Read the output
+before posting and remove anything you don't want to disclose. DxDigest
+does not upload your report.
 
 ## Limits
 
@@ -122,15 +135,15 @@ anywhere. Read the summary before you post it.
 | Running the real DxDiag | VERIFIED in CI on GitHub's Windows runner (`test_real_dxdiag`) |
 | macOS | UNVERIFIED (not in CI) |
 
-If DxDigest misreads your report, please open an issue with the `--json`
-output (the machine name and Machine Id are already left out).
+If DxDigest misreads your report, please review the `--share --json` output
+and include only the relevant lines in your issue.
 
 ## Related projects
 
 [dxdiag-parser](https://github.com/seekflare/dxdiag-parser) and
 [pydxdiag](https://pypi.org/project/pydxdiag/) turn a DxDiag report into data
 for programs. DxDigest is for people: it checks for common problems, explains
-them, and writes a summary that is safe to share.
+them, and writes a summary you can review before sharing.
 
 ## Contributing
 
