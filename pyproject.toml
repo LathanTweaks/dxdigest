@@ -15,6 +15,8 @@ keywords = ["dxdiag", "directx", "windows", "gpu", "drivers", "troubleshooting",
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
+  "Environment :: Win32 (MS Windows)",
+  "Environment :: X11 Applications",
   "Intended Audience :: End Users/Desktop",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
@@ -32,6 +34,9 @@ Changelog = "https://github.com/LathanTweaks/dxdigest/blob/main/CHANGELOG.md"
 
 [project.scripts]
 dxdigest = "dxdigest.cli:main"
+
+[project.gui-scripts]
+dxdigest-gui = "dxdigest.gui:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "dxdigest.__version__" }
