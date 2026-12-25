@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from queue import Empty, Queue
 from subprocess import TimeoutExpired
+from tempfile import NamedTemporaryFile
 from threading import Thread
 
 from . import live
@@ -16,19 +17,87 @@ from .report import to_json, to_markdown, to_text
 
 
 @dataclass(frozen=True)
+class InputFile:
+    """Remember the chosen path and original file identity, including aliases."""
+
+    path: Path
+    resolved: Path
+    identity: tuple[int, int] | None
+
+    @classmethod
+    def capture(cls, filename: str) -> InputFile:
+        path = Path(filename).absolute()
+        resolved = path.resolve(strict=True)
+        stat = resolved.stat()
+        identity = (stat.st_dev, stat.st_ino) if stat.st_ino else None
+        return cls(path, resolved, identity)
+
+
+@dataclass(frozen=True)
 class ReportFiles:
     text: str
     markdown: str
     json: str
+    inputs: tuple[InputFile, ...] = ()
+
+
+def _export_target(destination: Path, inputs: tuple[InputFile, ...]) -> Path:
+    """Reject an original file, even if selected through a different link."""
+    chosen = destination.absolute()
+    resolved = chosen.resolve()
+    for source in inputs:
+        if chosen == source.path or resolved == source.resolved or resolved == source.path.resolve():
+            raise ValueError("Choose a different filename: this is an original input file.")
+    try:
+        stat = resolved.stat()
+    except FileNotFoundError:
+        return resolved
+    identity = (stat.st_dev, stat.st_ino) if stat.st_ino else None
+    for source in inputs:
+        if identity is not None and identity == source.identity:
+            raise ValueError("Choose a different filename: this links to an original input file.")
+        # Also guard aliases to the current source path if the file has changed since loading.
+        try:
+            aliases = resolved.samefile(source.path)
+        except FileNotFoundError:
+            continue
+        if aliases:
+            raise ValueError("Choose a different filename: this links to an original input file.")
+    return resolved
+
+
+def save_report(report: ReportFiles, destination: Path) -> None:
+    """Export without truncating any original file, even through a hard link."""
+    output = {".txt": report.text, ".md": report.markdown, ".json": report.json}.get(
+        destination.suffix.lower()
+    )
+    if output is None:
+        raise ValueError("Use .txt, .md or .json.")
+    target = _export_target(destination, report.inputs)
+    temporary: Path | None = None
+    try:
+        # Write and close a sibling temporary file before replacing the output. This avoids
+        # truncating a linked file and leaves an existing export intact if the write fails.
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(output)
+        if _export_target(destination, report.inputs) != target:
+            raise ValueError("The output path changed while saving. Please try again.")
+        temporary.replace(target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def run_report(filename: str | None, show_ok: bool = True) -> ReportFiles:
     """Read a saved report or collect DxDiag, using reduced-detail sharing by default."""
-    result = analyze(read(filename) if filename else parse(live.run()))
+    inputs = (InputFile.capture(filename),) if filename else ()
+    result = analyze(read(inputs[0].resolved) if inputs else parse(live.run()))
     return ReportFiles(
         to_text(result, show_ok=show_ok, share=True),
         to_markdown(result, show_ok=show_ok, share=True),
         to_json(result, share=True) + "\n",
+        inputs,
     )
 
 
@@ -237,14 +306,9 @@ def main() -> int:
         if not name:
             return
         destination = Path(name)
-        suffix = destination.suffix.lower()
-        if suffix not in {".txt", ".md", ".json"}:
-            messagebox.showerror("Choose a report format", "Use .txt, .md or .json.", parent=root)
-            return
-        output = {".txt": current.text, ".md": current.markdown, ".json": current.json}[suffix]
         try:
-            destination.write_text(output, encoding="utf-8")
-        except OSError as exc:
+            save_report(current, destination)
+        except (OSError, ValueError, RuntimeError) as exc:
             messagebox.showerror("Could not save report", str(exc), parent=root)
         else:
             status.set("Report saved.")
