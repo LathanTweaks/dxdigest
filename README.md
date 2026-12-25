@@ -57,6 +57,14 @@ test checks that this example matches what DxDigest prints.
 
 Each check is described in [docs/checks.md](docs/checks.md).
 
+## Desktop app (no terminal for daily use)
+
+On Windows, install Python 3.10+ with Tcl/Tk support, then use GitHub’s **Code → Download ZIP** button, extract it and double-click `DxDigest.pyw`. The app runs directly from the extracted folder; it needs no account, internet connection or extra Python packages. If Windows asks how to open it, choose Python's windowed launcher (`pythonw.exe`).
+
+If you installed the package, launch `dxdigest-gui` (the Windows `dxdigest-gui.exe` launcher in your Python Scripts or pipx bin directory can also be opened from File Explorer and given a desktop shortcut). On Linux, install your distribution's Tk support (often `python3-tk`).
+
+Choose **Open DxDiag report** for a saved text file or **Scan this PC** on Windows. Use the passed-checks option for your next scan; JSON still contains all findings. The scan runs in the background; the window stays responsive. Copy the report or save it as text, Markdown or JSON. The desktop app always uses reduced-detail share mode. It does not anonymize hardware information; review before sharing. No report is uploaded. The original command-line interface remains available for scripts.
+
 ## Install
 
 DxDigest needs Python 3.10 or newer and has no dependencies.
