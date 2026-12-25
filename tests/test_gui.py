@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
 import pytest
 
 from dxdigest.cli import main as cli_main
-from dxdigest.gui import main, run_report
+from dxdigest.gui import main, run_report, save_report
 
 FIXTURE = Path(__file__).parent / "fixtures" / "gaming-pc.txt"
 
@@ -86,3 +87,41 @@ def test_desktop_opens_report_and_saves_visible_result(
     assert main() == 0
     assert not failures, failures
     assert exported.is_file()
+
+
+def test_export_protects_loaded_input_and_hardlinks(tmp_path: Path) -> None:
+    source = tmp_path / "original-report.txt"
+    original = FIXTURE.read_bytes()
+    source.write_bytes(original)
+    result = run_report(str(source))
+    with pytest.raises(ValueError, match="original input file"):
+        save_report(result, source)
+    alias = tmp_path / "hardlink.txt"
+    os.link(source, alias)
+    with pytest.raises(ValueError, match="original input file"):
+        save_report(result, alias)
+    assert source.read_bytes() == original
+    assert alias.read_bytes() == original
+
+    # Replacing unrelated output files is still supported after Save As confirmation.
+    exported = tmp_path / "output.txt"
+    exported.write_text("old export", encoding="utf-8")
+    save_report(result, exported)
+    assert exported.read_text(encoding="utf-8") == result.text
+    assert source.read_bytes() == original
+
+
+def test_export_protects_input_through_symlink(tmp_path: Path) -> None:
+    source = tmp_path / "original-report.txt"
+    original = FIXTURE.read_bytes()
+    source.write_bytes(original)
+    result = run_report(str(source))
+    alias = tmp_path / "symlink.txt"
+    try:
+        alias.symlink_to(source)
+    except OSError as exc:
+        pytest.skip(f"Symlink creation unavailable: {exc}")
+    with pytest.raises(ValueError, match="original input file"):
+        save_report(result, alias)
+    assert alias.is_symlink()
+    assert source.read_bytes() == original
